@@ -7,19 +7,21 @@
 @include layouts.page(
         $flex-direction: row,
         $overflow: hidden,
-        $row-to-col-breakpoint: base.$tablet-width-workspace-owner,
+        $row-to-col-breakpoint: base.$tablet-width
 );
-@include layouts.header;
+@include layouts.header($header-height: 65px);
 @include layouts.content($type: stretch, $is-scrolling: true, $gap: 20px, $padding-top: 10px);
 @include layouts.status-block;
 
-:host > app-service-announcement {
-  display: none;
+// ---- Top announcement banner: tablet/mobile only
+.tablet-announcement {
+  flex-shrink: 0;
+  @include base.hide-on($wide: true);
 }
 
-@media (max-width: #{base.$tablet-width-workspace-owner}) {
+@media (max-width: #{base.$tablet-width}) {
   // `height: 100%` needs the definite-height ancestor `.main-page-wrapper` (100vh);
-  // with `.page-container { min-height: 0 }` the flex chain shrinks so inner scrollers engage.
+  // with `.page-container { min-height: 0 }` the page shrinks under the announcement so inner scrollers engage.
   :host {
     display: flex;
     flex-direction: column;
@@ -27,59 +29,44 @@
     overflow: hidden;
   }
 
-  :host > app-service-announcement {
-    display: block;
-    flex-shrink: 0;
-  }
-
-  .tab-container app-service-announcement {
-    display: none;
-  }
-
   .page-container {
     min-height: 0;
   }
 }
 
-.workspace-list-container {
-  @include utils.flex-col-block($gap: 20px, $y-alignment: stretch);
-  flex-basis: 350px;
+.left-colum-container {
+  @include utils.flex-col-block($y-alignment: stretch);
+  flex-basis: 300px;
   height: 100vh;
   overflow: hidden;
-  background: var(--neut-clr-1);
+  border-right: 1px solid var(--neut-clr-3);
+  background: var(--neut-clr-2);
+
+  // Pass the column's height down so .workspace-list scrolls instead of being clipped
+  .workspace-list-container {
+    @include utils.flex-col-block($y-alignment: stretch, $flex: grow);
+    min-height: 0;
+  }
 
   .tablet-workspace-list {
-    display: none;
+    @include base.hide-on($wide: true);
+
+    .mat-mdc-form-field {
+      width: 100%;
+    }
   }
 
   // ----- Tablet
-  @media (max-width: #{base.$tablet-width-workspace-owner}) {
-    flex-basis: 210px;
-    gap: 5px;
-    min-height: min-content;
-
-    .tablet-workspace-list {
-      display: block;
-      border: 3px solid var(--neut-clr-1);
-
-      .mat-mdc-form-field {
-        display: block;
-        width: 100%;
-        max-width: base.$owner-tab-content-width;
-        margin: 0 auto;
-      }
-    }
-
-    .workspace-list {
-      display: none !important;
-    }
+  @media (max-width: #{base.$tablet-width}) {
+    flex: 0 0 auto;
+    height: auto;
   }
+
   // ----- Mobile
   @media (max-width: #{base.$mobile-width}) {
     width: 100% !important;
-    flex-basis: 160px !important;
+    height: auto;
     gap: 5px;
-    min-height: min-content;
   }
 }
 
@@ -87,12 +74,13 @@
   flex: 1;
   @include utils.flex-col-block($type: stretch, $gap: 5px);
   min-height: 0;
-
   overflow: hidden;
   background: var(--neut-clr-2);
 
   app-service-announcement {
     flex-shrink: 0;
+    // ---- In-tab announcement: wide only
+    @include base.hide-on($tablet: true, $mobile: true);
   }
 
   ::ng-deep.tab-group-wrapper {
@@ -135,19 +123,14 @@
   }
 
   // ----- Tablet
-  @media (max-width: #{base.$tablet-width-workspace-owner}) {
+  @media (max-width: #{base.$tablet-width}) {
     gap: 0;
 
     ::ng-deep.tab-group-wrapper {
-      flex: 1 1 0;
-      min-height: 0;
-      // Safari: column to make content scrolling work
       flex-direction: column;
     }
 
     ::ng-deep.mat-mdc-tab-group {
-      height: 100%;
-      min-height: 0;
       flex: 1;
     }
 
@@ -192,40 +175,37 @@
     padding: 0 !important;
     flex: 1;
   }
+
+  .success-status .status-headline {
+    @include uis.crowned-text($icon: delete, $icon-size: 6rem);
+  }
 }
 
 /* -------------------------------------- */
 /* Left UI */
 /* -------------------------------------- */
 
-.workspace-list-container {
-
-  .content-header-container {
-    @include utils.flex-col-block($type: stretch);
-    // flex override for Safari
-    flex: none !important;
-    @include utils.shadow(0.1);
-    padding: 10px 15px;
+.left-colum-container {
+  .content-header-wrapper {
     background: var(--neut-clr-1);
+    @include base.hide-on($mobile: true);
 
-    .title {
-      @include base.centering(xy);
-      height: var(--header-height);
-      @include base.hide-on-mobile;
+    .content-header-container {
+      justify-content: center;
+    }
+  }
 
-      @media (max-width: #{base.$tablet-width-workspace-owner}) {
-        height: var(--header-height-s);
-      }
+  .workspace-functions {
+    @include utils.flex-col-block($type: stretch, $gap: 5px, $padding: 0 10px 10px);
+    background: var(--neut-clr-1);
+    border-bottom: 1px solid var(--neut-clr-3);
+
+    .create-demo-workspace-button {
+      @include uis.button($icon: auto_fix_high, $width: 100%, $height: 40px, $role: 'sec');
     }
 
-    .header-functions {
-      .create-demo-workspace-button {
-        @include uis.button($icon: auto_fix_high, $width: 100%, $height: 40px, $role: 'sec');
-      }
-
-      .create-workspace-button {
-        @include uis.button($icon: dashboard_customize, $width: 100%, $height: 40px);
-      }
+    .create-workspace-button {
+      @include uis.button($icon: add, $width: 100%, $height: 40px);
     }
   }
 
@@ -241,19 +221,21 @@
   }
 
   .workspace-list {
-    @include utils.flex-col-block($gap: 5px, $flex: grow);
     overflow: auto;
-    padding: 0 15px 30px;
-
+    @include utils.flex-col-block($gap: 0, $flex: grow, $padding: 0 0 6px);
+    @include base.hide-on($tablet: true, $mobile: true);
     @include uis.card();
 
     .workspace-item {
       cursor: pointer;
       background: white;
       flex-shrink: 0;
+      border-radius: 0;
+      border: none;
+      border-bottom: 1px solid var(--neut-clr-3);
 
       .mat-mdc-card-header {
-        padding: 20px 10px 20px 10px;
+        padding: 15px 10px 15px 10px;
         border-bottom: none;
 
         ::ng-deep.mat-mdc-card-header-text {
@@ -271,141 +253,230 @@
       }
 
       .workspace-info {
-        padding: 10px 20px 15px !important;
-        border-top: var(--content-border-neut);
+        --card-divider: var(--neut-clr-1);
+        --expiry-tone: var(--prim-clr-6);
+        --expiry-text: var(--prim-clr-7);
+        --expiry-weight: 400;
+        --copy-clr: var(--prim-clr-7);
 
-        app-card-description {
-          margin-bottom: 15px;
+        padding: 0 !important;
+        border-top: 1px solid var(--card-divider);
+        font-size: 1.2rem;
+        line-height: 1.5;
+
+        .description {
+          font-size: 1.2rem;
+          line-height: 1.5;
+          padding: 10px 10px 12px 15px;
+          border-bottom: 1px solid var(--card-divider);
         }
 
-        @include uis.grid-list($fractions: '110px auto', $gap: 10px 5px, $field-height: 25px);
+        @include uis.grid-list($fractions: '70px auto', $gap: 6px 5px, $font-size: 1.2rem, $field-height: 20px);
+
+        dl.grid {
+          padding: 12px 10px 12px 15px;
+
+          dt {
+            font-size: 1.2rem;
+          }
+        }
+
+        .expiry-badge {
+          width: fit-content;
+          color: var(--expiry-text);
+          font-weight: var(--expiry-weight);
+
+          @include uis.icon($icon: schedule, $type: 'Icons', $color: var(--expiry-tone),
+          $size: 1.5rem, $gap: 8px, $line-height: inherit);
+        }
+
+        .join-code-field {
+          display: flex;
+          align-items: center;
+          height: 20px;
+        }
+
+        .join-code-copy-button {
+          margin-left: 25px;
+          @include uis.feedback-icon-button($icon-color: var(--copy-clr));
+        }
       }
     }
   }
 
   // ---- Styles based on status changes
   .workspace-list .workspace-item {
-    border-left: 8px solid transparent;
+    border-left: none;
+    --select-bar: var(--prim-clr-6);
+
+    .user-role-txt {
+      text-transform: capitalize;
+      font-weight: 400;
+    }
+
+    // ---- Hide the divider just above a selected card
+    &:has(+ .workspace-item.selected) {
+      border-bottom-color: transparent;
+    }
 
     &.selected {
-      border-left: 8px solid var(--prim-clr-5);
+      position: relative;
+      z-index: 1;
+      border-top: 2px solid var(--select-bar);
+      border-bottom: 2px solid var(--select-bar);
 
       .mat-mdc-card-header {
-        padding: 15px 10px 10px 15px !important;
+        position: relative;
+        padding: 15px 38px 15px 10px !important;
       }
 
-      .open-join-code-button {
-        @include uis.password-button($role: prim);
+      // ---- Shift the lifecycle corner badge left of the arrow
+      .lifecycle-corner-banner::before {
+        right: 20px;
+        z-index: 2;
       }
 
       .workspace-selected-arrow {
-        @include uis.icon($icon: chevron_right);
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 20px;
+        background: var(--select-bar);
+        @include uis.icon($icon: chevron_right, $type: 'Icons', $color: white, $size: 2rem, $icon-only: true);
       }
     }
 
     &.deleted-item {
       background-color: var(--neut-clr-2);
-
-      app-card-description {
-        --card-bg: var(--neut-clr-2);
-        --toggle-clr: var(--gray-clr-5);
-      }
     }
 
-    &.owner {
-      // ---- Role color: Prim
-      .user-role-txt {
-        color: var(--prim-clr-7);
-        text-transform: capitalize;
-      }
+    // ---- Role color: Prim
+    .user-role-txt {
+      color: var(--prim-clr-7);
+      @include uis.icon($icon: local_police, $type: 'Icons', $size: 1.5rem, $gap: 8px, $line-height: inherit);
+    }
 
-      .mat-mdc-card-title .title {
-        @include uis.deco-text($color: var(--prim-clr-7), $icon: apps, $icon-type: 'Icons');
-      }
+    .mat-mdc-card-title .title {
+      @include uis.deco-text($color: var(--prim-clr-7), $icon: apps, $icon-type: 'Icons');
+    }
 
-      .open-join-code-button {
-        @include uis.password-button($role: prim);
-      }
+    .open-join-code-button {
+      @include uis.password-button($role: prim, $width: 120px);
+    }
 
-      &.selected {
-        border-left: 8px solid var(--prim-clr-6);
-      }
+    &.selected {
+      --select-bar: var(--prim-clr-7);
     }
 
     &.co-owner {
-      // ---- Role color: Sec
-
       .user-role-txt {
         color: var(--sec-clr-7);
-        text-transform: capitalize;
+        @include uis.icon($icon: add_moderator, $type: 'Icons', $size: 1.5rem, $gap: 8px, $line-height: inherit);
       }
+    }
 
-      .mat-mdc-card-title .title {
-        @include uis.deco-text($color: var(--sec-clr-7), $icon: apps, $icon-type: 'Icons');
-      }
-
-      .open-join-code-button {
-        @include uis.password-button($role: sec);
-      }
-
-      &.selected {
-        border-left: 8px solid var(--sec-clr-6);
+    &.admin {
+      .user-role-txt {
+        color: var(--warn-clr-7);
+        @include uis.icon($icon: crown, $type: 'Symbols', $size: 1.5rem, $gap: 8px, $line-height: inherit);
       }
     }
 
     &.public {
-      // ---- Role color: Acc * Appeared only for admin
-
-      .user-role-txt {
-        color: var(--acc-clr-7);
-        text-transform: capitalize;
-      }
-
       .mat-mdc-card-title .title {
         @include uis.deco-text($color: var(--acc-clr-7), $icon: public);
       }
 
       .open-join-code-button {
-        @include uis.password-button($role: acc);
+        @include uis.password-button($role: acc, $width: 120px);
+      }
+
+      .workspace-info {
+        --copy-clr: var(--acc-clr-7);
       }
 
       &.selected {
-        border-left: 8px solid var(--acc-clr-6);
+        --select-bar: var(--acc-clr-7);
       }
     }
 
     &.expired-item {
-      background-color: var(--neut-clr-2);
-
-      app-card-description {
-        --card-bg: var(--neut-clr-2);
-        --toggle-clr: var(--gray-clr-5);
-      }
+      background-color: var(--neut-clr-1);
 
       .mat-mdc-card-title .title {
         color: var(--gray-clr-7) !important;
       }
 
-      &.selected {
-        .open-join-code-button {
-          @include uis.password-button($role: gray);
-        }
+      .user-role-txt {
+        color: var(--gray-clr-7);
+      }
 
-        .expiration-date {
-          color: var(--warn-clr-7);
+      .workspace-info {
+        --card-divider: var(--neut-clr-2);
+        --expiry-tone: var(--warn-clr-7);
+        --expiry-text: var(--warn-clr-7);
+        --expiry-weight: 600;
+        --copy-clr: var(--gray-clr-5);
+      }
+
+      .expiry-delete-arrow {
+        margin-right: 4px;
+        color: var(--gray-clr-5);
+        @include uis.icon($icon: subdirectory_arrow_right, $type: 'Icons', $size: 1.8rem, $icon-only: true);
+      }
+
+      .delete-workspace-link {
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: var(--warn-clr-7);
+        cursor: pointer;
+        white-space: nowrap;
+        @include uis.icon($icon: delete, $type: 'Icons', $size: 1.5rem, $gap: 4px, $line-height: inherit);
+
+        .label {
           text-decoration: underline;
         }
+
+        &:hover .label {
+          text-decoration: none;
+        }
+      }
+
+      &.selected {
+        --select-bar: var(--gray-clr-7);
+
+        .open-join-code-button {
+          @include uis.password-button($role: gray, $width: 120px);
+        }
+      }
+    }
+
+    &.expiring-item,
+    &.expiring-soon-item {
+      .workspace-info {
+        --expiry-tone: var(--warn-clr-6);
+        --expiry-text: var(--warn-clr-6);
+        --expiry-weight: 600;
       }
     }
   }
 
   /* -------------------------------------- */
-  /* Tablet */
+  /* Tablet workspace list UI */
   /* -------------------------------------- */
-  @media (max-width: #{base.$tablet-width-workspace-owner}) {
+  @media (max-width: #{base.$tablet-width}) {
 
-    .header-functions {
-      @include utils.flex-row-block($type: start, $distribution: center, $gap: 10px, $wrap: false);
+    .content-header-wrapper {
+      height: auto;
+      flex: none;
+      background: var(--neut-clr-1);
+    }
+
+    .workspace-functions {
+      @include utils.flex-row-block($type: start, $distribution: center, $gap: 10px, $wrap: false, $padding: 0 10px 10px);
+      background: var(--neut-clr-1);
 
       .create-demo-workspace-button,
       .create-workspace-button,
@@ -415,20 +486,28 @@
     }
 
     .tablet-workspace-list {
-      padding: 0 10px;
+      --select-bg: var(--prim-clr-1);
+
+      &.public {
+        --select-bg: var(--acc-clr-1);
+      }
+
+      &.expired-item {
+        --select-bg: var(--gray-clr-1);
+      }
 
       ::ng-deep.mat-mdc-text-field-wrapper {
-        background: var(--prim-clr-2);
+        background: var(--select-bg);
       }
     }
   }
 
   /* -------------------------------------- */
-  /* Mobile */
+  /* Mobile workspace list UI */
   /* -------------------------------------- */
   @media (max-width: #{base.$mobile-width}) {
-    .header-functions {
-      @include utils.flex-col-block($gap: 5px);
+    .workspace-functions {
+      @include utils.flex-col-block($gap: 5px, $padding: 10px);
     }
   }
 }
@@ -500,35 +579,10 @@
   }
 }
 
-.empty-status {
-  .status-headline {
-    @include uis.crowned-text($icon: group, $icon-type: 'Icons', $icon-family: 'Outlined',
-    $color: var(--neut-clr-7), $icon-size: 6rem);
-  }
-}
-
-.success-status {
-  .status-headline {
-    @include uis.crowned-text($icon: delete, $icon-size: 6rem);
-  }
-}
-
 // ---- END (Right UI)
 
 /* -------------------------------------- */
-/* Tablet */
-/* -------------------------------------- */
-@media (max-width: #{base.$tablet-width-workspace-owner}) {
-
-  ::ng-deep.mat-mdc-dialog-panel {
-    height: auto;
-    max-height: 95% !important;
-  }
-
-}
-
-/* -------------------------------------- */
-/* Mobile */
+/* Mobile Tab UI */
 /* -------------------------------------- */
 @media (max-width: #{base.$mobile-width}) {
 
@@ -541,11 +595,29 @@
       display: none !important;
     }
   }
+}
 
+
+/* -------------------------------------- */
+/* Dialog overrides */
+/* -------------------------------------- */
+
+@media (max-width: #{base.$tablet-width}) {
+  ::ng-deep.mat-mdc-dialog-panel {
+    height: auto;
+    max-height: 95% !important;
+  }
+}
+
+@media (max-width: #{base.$mobile-width}) {
   ::ng-deep.mat-mdc-dialog-container {
     padding: 0 !important;
   }
 }
+
+/* -------------------------------------- */
+/* Lifecycle-banner */
+/* -------------------------------------- */
 
 // ---- For Lifecycle-corner-banner
 .workspace-list {
@@ -553,7 +625,7 @@
 
     &.new-item {
       .lifecycle-corner-banner::before {
-        @include uis.corner-banner($bg: var(--acc-clr-5), $content: 'New');
+        @include uis.corner-banner($color: var(--acc-clr-7), $bg: var(--acc-clr-2), $content: 'New');
       }
     }
 
@@ -565,7 +637,7 @@
 
     &.expired-item {
       .lifecycle-corner-banner::before {
-        @include uis.corner-banner($color: var(--gray-clr-9), $bg: var(--gray-clr-4), $content: 'Expired');
+        @include uis.corner-banner($color: var(--gray-clr-9), $bg: var(--gray-clr-3), $content: 'Expired');
       }
     }
 
@@ -573,23 +645,26 @@
       .lifecycle-corner-banner::before {
         @include uis.corner-banner($color: var(--prim-clr-6), $bg: var(--prim-clr-1), $content: 'Expiring');
       }
-
-      .expiration-date {
-        padding: 0 10px;
-        background: var(--prim-clr-1);
-      }
     }
 
     &.expiring-soon-item {
       .lifecycle-corner-banner::before {
         @include uis.corner-banner($color: var(--warn-clr-6), $bg: var(--warn-clr-1), $content: 'Expiring soon');
       }
-
-      .expiration-date {
-        padding: 0 10px;
-        background: var(--warn-clr-1);
-      }
     }
+  }
+}
+
+// Material's default selected-option color is gray
+.workspace-selection {
+  --mat-option-selected-state-layer-color: var(--prim-clr-0);
+
+  &.public-item {
+    --mat-option-selected-state-layer-color: var(--acc-clr-0);
+  }
+
+  &.expired-item {
+    --mat-option-selected-state-layer-color: var(--gray-clr-0);
   }
 }
 
@@ -598,11 +673,11 @@
 .workspace-selection {
 
   .new-item.lifecycle-badge::after {
-    @include uis.badge-item($text: 'New', $role: sec, $position: after);
+    @include uis.badge-item($text: 'New', $role: acc, $position: after, $outlined: true);
   }
 
   .expiring-item.lifecycle-badge::after {
-    @include uis.badge-item($text: 'Expiring', $role: prim, $position: after);
+    @include uis.badge-item($text: 'Expiring', $role: prim, $position: after, $outlined: true);
   }
 
   .expiring-soon-item.lifecycle-badge::after {
@@ -610,6 +685,6 @@
   }
 
   .expired-item.lifecycle-badge::after {
-    @include uis.badge-item($text: 'Expired', $role: gray, $position: after);
+    @include uis.badge-item($text: 'Expired', $role: gray, $position: after, $outlined: true, $font-weight: 500);
   }
 }

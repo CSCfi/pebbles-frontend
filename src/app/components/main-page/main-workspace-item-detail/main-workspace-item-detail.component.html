@@ -142,8 +142,8 @@
         <dd>
           <div class="expiry-date preview">
             {{ workspace.expiry_ts | dateDisplay }}  ({{
-                  workspace.expiry_ts |
-                      remainingDaysDisplay
+              workspace.expiry_ts |
+                remainingDaysDisplay
             }})
             @if (workspace.config?.allow_expiry_extension) {
               <div class="expiry-date-extension action-wrapper">

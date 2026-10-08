@@ -19,7 +19,7 @@
     flex: 1 0 auto;
     font-size: 2.4rem !important;
     color: var(--neut-clr-8);
-    @include base.hide-on-mobile;
+    @include base.hide-on($mobile: true);
   }
 
   form {

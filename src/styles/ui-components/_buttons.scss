@@ -174,16 +174,16 @@
   @include refresh-btn;
 }
 
-@mixin password-button($role: 'prim', $style: 'chip') {
-  @include button($role: $role, $width: 120px,
+@mixin password-button($role: 'prim', $style: 'chip', $width: 120px) {
+  @include button($role: $role, $width: $width,
   $style: 'fab', $icon: 'vpn_key', $icon-family: 'Filled');
   // `& { }` keeps these overrides after the mixin's nested rules (sass mixed-decls)
   & {
     position: relative;
     padding: 1px 0 2px !important;
-    width: 100px;
+    width: $width;
     height: 25px;
-    left: 26px;
+    left: 22px;
     margin-right: 3px;
     letter-spacing: 1px;
     border-radius: 24px;
@@ -192,13 +192,68 @@
 
   &::before {
     position: absolute;
-    left: -26px;
+    left: -22px;
     color: var(--#{$role}-clr-7);
+    font-size: 1.5rem !important;
   }
 
   &::after {
-    content: '● ● ● ● ● ';
+    font-size: 1.3rem !important;
+    content: '● ● ● ● ● ● ● ';
     margin-left: 5px;
+  }
+}
+
+// ---- Set $persist: true to keep the confirmation icon on screen permanently (no fade-out animation).
+@mixin feedback-icon-button($icon: content_copy, $done-icon: check, $size: 1.5rem,
+  $icon-color: var(--acc-clr-6), $success-icon-color: var(--sec-clr-6),
+  $feedback-time: 3s, $persist: false) {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: $icon-color;
+  cursor: pointer;
+
+  @include icons.icon($icon: $icon, $type: 'Icons', $size: $size, $icon-only: true);
+
+  &::before {
+    line-height: 1;
+  }
+
+  &:hover {
+    background: var(--prim-clr-2);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--prim-clr-5);
+    outline-offset: 1px;
+  }
+
+  &.copied {
+    color: $success-icon-color;
+
+    @if not $persist {
+      animation: feedback-icon-button-done $feedback-time ease forwards;
+    }
+
+    &::before {
+      content: '#{$done-icon}';
+    }
+  }
+
+  @if not $persist {
+    // Hold the confirmation icon, then fade out over the last stretch.
+    @keyframes feedback-icon-button-done {
+      0%, 70% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+      }
+    }
   }
 }
 

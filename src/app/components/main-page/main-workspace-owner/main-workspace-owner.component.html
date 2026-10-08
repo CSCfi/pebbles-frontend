@@ -1,15 +1,19 @@
 @if (workspaces !== null) {
   <!-- Tablet/mobile: announcement as a top banner above the header (hidden on wide, where the in-tab one shows) -->
-  <app-service-announcement [context]="context"></app-service-announcement>
+  <app-service-announcement [context]="context" class="tablet-announcement"></app-service-announcement>
   <div class="page-container">
     <!-- Left Column : Workspace list -->
-    <div class="workspace-list-container">
-      <!--  Content header  -->
-      <div class="content-header-container">
-        <h3 [innerHTML]="context.title" class="title"></h3>
+    <!--  Content header  -->
+    <div class="left-colum-container">
+      <div class="content-header-wrapper">
+        <div class="content-header-container">
+          <h3 [innerHTML]="context.title" class="title"></h3>
+        </div>
+      </div>
+      <div class="workspace-list-container">
         <!-- Workspace creation buttons -->
         @if (workspaces) {
-          <div class="header-functions">
+          <div class="workspace-functions ">
             @if (isDemoButtonShown) {
               <button (click)="createDemoWorkspaces()"
                       aria-label="create demo workspace"
@@ -35,95 +39,130 @@
             }
           </div>
         }
-      </div>
-      <!-- Workspace list -->
-      @if (workspaces && !isNoWorkspace) {
-        <div class="workspace-list">
-          @for (workspace of workspaces; track workspace.id) {
-            <mat-card (click)="selectWorkspace(workspace.id, selectedTabType)"
-                      [ngClass]="getWorkspaceClasses(workspace)"
-                      appearance="outlined"
-                      class="workspace-item">
-              <mat-card-header class="lifecycle-corner-banner">
-                <mat-card-title
-                    [matTooltip]="getMembershipType(workspace)">
-                  <h3 [class.long-title]="workspace.name?.length > 25" class="title">{{ workspace.name }}</h3>
+        <!-- Workspace list -->
+        @if (workspaces && !isNoWorkspace) {
+          <div class="workspace-list">
+            @for (workspace of workspaces; track workspace.id) {
+              <mat-card (click)="selectWorkspace(workspace.id, selectedTabType)"
+                        [ngClass]="getWorkspaceClasses(workspace)"
+                        appearance="outlined"
+                        class="workspace-item">
+                <mat-card-header class="lifecycle-corner-banner">
+                  <mat-card-title>
+                    <h3 [class.long-title]="workspace.name?.length > 25" class="title">{{ workspace.name }}</h3>
+                  </mat-card-title>
                   @if (isWorkspaceSelected(workspace)) {
-                    <div
-                        class="workspace-selected-arrow">
-                    </div>
+                    <span aria-hidden="true" class="workspace-selected-arrow"></span>
                   }
-                </mat-card-title>
-              </mat-card-header>
-              @if (isWorkspaceSelected(workspace)) {
-                <mat-card-content
-                    class="workspace-info">
-                  <app-card-description [html]="workspace.description"></app-card-description>
-                  <dl class="grid">
-                    <dt>Your role</dt>
-                    <dd class="user-role-txt">{{ getMembershipType(workspace) }}</dd>
-                    <dt class="function-title">Join code</dt>
-                    <dd (click)="openJoinCodeDialog(workspace)">
-                      <button class="open-join-code-button"></button>
-                    </dd>
+                </mat-card-header>
+                @if (isWorkspaceSelected(workspace)) {
+                  <mat-card-content
+                      class="workspace-info">
+                    <div [innerHTML]="workspace.description" class="description"></div>
+                    <dl class="grid">
 
-                    <dt class="function-title">Days till expiry</dt>
-                    <dd [matTooltipDisabled]="!workspace.expiry_ts"
-                        [matTooltip]="workspace.expiry_ts | dateDisplay"
-                        class="expiration-date"
-                        matTooltipPosition="below">
-                      {{ workspace.expiry_ts | remainingDaysDisplay }}
-                    </dd>
-                    @if (workspace.membership_expiry_policy.kind === 'activity_timeout') {
-                      <dt>Membership expiry</dt>
-                      <dd>{{ workspace.membership_expiry_policy.timeout_days }} days of inactivity</dd>
-                    }
-                  </dl>
-                </mat-card-content>
-              }
-            </mat-card>
-          }
-        </div>
-      } @else {
-        <div class="status-info-container">
-          <div class="empty-status">
-            <h2 class="status-headline">No workspaces</h2>
-            <div class="status-content">
-              Start by creating a new workspace
+                      <dt class="function-title">Join code</dt>
+                      <dd>
+                        @if (workspace.join_code) {
+                          <div class="join-code-field">
+                            <button (click)="openJoinCodeDialog(workspace); $event.stopPropagation()"
+                                    class="open-join-code-button"
+                                    type="button"></button>
+                            <button (animationend)="isJoinCodeCopied = false"
+                                    (cdkCopyToClipboardCopied)="isJoinCodeCopied = true"
+                                    (click)="$event.stopPropagation()"
+                                    [cdkCopyToClipboard]="workspace.join_code"
+                                    [class.copied]="isJoinCodeCopied"
+                                    aria-label="Copy join code"
+                                    class="join-code-copy-button"
+                                    type="button"></button>
+                          </div>
+                        } @else {
+                          -
+                        }
+                      </dd>
+                      <dt>Your role</dt>
+                      <dd class="user-role-txt">{{ getMembershipType(workspace) }}</dd>
+                      <dt class="function-title">Expiry</dt>
+                      <dd class="expiration-date">
+                        @if (workspace.expiry_ts) {
+                          <span [matTooltip]="isExpired(workspace)
+                                  ? 'Already expired on ' + (workspace.expiry_ts | dateDisplay) + '.'
+                                  : 'This workspace will expire on ' + (workspace.expiry_ts | dateDisplay) + '.'"
+                                class="expiry-badge"
+                                matTooltipPosition="above">{{ workspace.expiry_ts | remainingDaysDisplay }}</span>
+                        } @else {
+                          {{ workspace.expiry_ts | remainingDaysDisplay }}
+                        }
+                      </dd>
+                      @if (isExpired(workspace)) {
+                        <dd class="expiry-delete">
+                          <span aria-hidden="true" class="expiry-delete-arrow"></span>
+                          <button (click)="selectWorkspace(workspace.id, TabType.Config); $event.stopPropagation()"
+                                  class="delete-workspace-link"
+                                  matTooltip="Open the Settings tab to delete"
+                                  matTooltipPosition="above"
+                                  type="button">
+                            <span class="label">Delete this workspace?</span>
+                          </button>
+                        </dd>
+                      }
+                      @if (workspace.membership_expiry_policy.kind === 'activity_timeout') {
+                        <dt>Membership expiry</dt>
+                        <dd>{{ workspace.membership_expiry_policy.timeout_days }} days of inactivity</dd>
+                      }
+                    </dl>
+                  </mat-card-content>
+                }
+              </mat-card>
+            }
+          </div>
+        } @else {
+          <div class="status-info-container">
+            <div class="empty-status">
+              <h2 class="status-headline">No workspaces</h2>
+              <div class="status-content">
+                Start by creating a new workspace
+              </div>
             </div>
           </div>
-        </div>
-      }
-      <!-- Tablet/mobile workspace-list -->
-      @if (workspaces?.length > 0) {
-        <div class="tablet-workspace-list">
-          <mat-form-field appearance="fill">
-            <mat-label>Select workspace</mat-label>
-            <mat-select (selectionChange)="selectWorkspace(workspaceIdControl.value, selectedTabType)"
-                        [formControl]="workspaceIdControl">
-              <mat-select-trigger>
-                @if (workspaceIdControl.value && getWorkspaceById(workspaceIdControl.value)) {
-                  <span>
+        }
+        <!-- Tablet/mobile workspace-list -->
+        @if (workspaces?.length > 0) {
+          <div [class.expired-item]="isExpired(getWorkspaceById(workspaceIdControl.value))"
+               [class.public]="getWorkspaceById(workspaceIdControl.value)?.membership_type === 'public'"
+               class="tablet-workspace-list">
+            <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-label>Select workspace</mat-label>
+              <mat-select (selectionChange)="selectWorkspace(workspaceIdControl.value, selectedTabType)"
+                          [formControl]="workspaceIdControl">
+                <mat-select-trigger>
+                  @if (workspaceIdControl.value && getWorkspaceById(workspaceIdControl.value)) {
+                    <span>
               <span [ngClass]="getItemLifecycleNote(getWorkspaceById(workspaceIdControl.value))"
                     class="lifecycle-badge">
                 {{ getWorkspaceById(workspaceIdControl.value).name }}
               </span>
             </span>
+                  }
+                </mat-select-trigger>
+                @for (workspace of workspaces; track workspace.id) {
+                  <mat-option
+                      [class.expired-item]="isExpired(workspace)"
+                      [class.public-item]="workspace.membership_type === 'public'"
+                      [value]="workspace.id"
+                      class="workspace-selection">
+                    <span [ngClass]="getItemLifecycleNote(workspace)"
+                          class="lifecycle-badge">{{ workspace.name }}</span>
+                  </mat-option>
                 }
-              </mat-select-trigger>
-              @for (workspace of workspaces; track workspace.id) {
-                <mat-option
-                    [value]="workspace.id"
-                    class="workspace-selection">
-                  <span [ngClass]="getItemLifecycleNote(workspace)" class="lifecycle-badge">{{ workspace.name }}</span>
-                </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
-      }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+      </div>
+      <!--  //// END div.workspaces-actions-container -->
     </div>
-    <!--  //// END div.workspaces-actions-container -->
     <!-- Right Column : Workspace Detail -->
     @if (workspaces) {
       <div class="tab-container">

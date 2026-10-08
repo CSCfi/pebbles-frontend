@@ -66,7 +66,7 @@
 @mixin icon(
   $icon: apartment, $type: 'Symbols', $family: 'Outlined',
   $color: inherit, $size: 2.2rem, $weight: 300,
-  $pos: left, $gap: null, $width: auto, $icon-only: false) {
+  $pos: left, $gap: null, $width: auto, $icon-only: false, $line-height: 1) {
   display: flex;
   gap: 8px;
 
@@ -99,10 +99,12 @@
       font-family: $font-family, sans-serif;
       font-size: #{$size};
       font-weight: #{$weight};
-      line-height: 1;
+      line-height: $line-height;
       color: $color;
       content: '#{$icon}';
       text-decoration: none !important;
+      // ---- Icon ligatures are case-sensitive
+      text-transform: none !important;
 
       @if $family == 'Filled' and $type == 'Symbols' {
         font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
@@ -123,6 +125,8 @@
       color: $color;
       content: '#{$icon}';
       text-decoration: none !important;
+      // Icon ligatures are case-sensitive
+      text-transform: none !important;
     }
   }
 
@@ -140,6 +144,8 @@
       color: $color;
       content: '#{$icon}';
       text-decoration: none !important;
+      // Icon ligatures are case-sensitive
+      text-transform: none !important;
     }
   }
 }

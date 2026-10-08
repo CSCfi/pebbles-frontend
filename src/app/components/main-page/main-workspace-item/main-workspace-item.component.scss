@@ -164,7 +164,7 @@ $tree-branch-y: 150px;
 .new-item {
   .title {
     &::after {
-      @include uis.badge-item($text: 'new', $role: 'acc', $position: after, $top: 0);
+      @include uis.badge-item($text: 'New', $role: 'acc', $position: after, $top: 0);
     }
   }
 }

@@ -3,7 +3,6 @@
 // ---- not-found-page.component.scss
 
 $tablet-width: 1024px;
-$tablet-width-workspace-owner: 1280px;
 $mobile-width: 599px;
 $container-width: 1250px;
 $owner-tab-content-width: 900px;
@@ -237,9 +236,37 @@ hr {
   box-sizing: border-box;
 }
 
-@mixin hide-on-mobile {
-  @media (max-width: #{$mobile-width}) {
-    display: none;
+@mixin hide-on($mobile: false, $tablet: false, $wide: false, $below: null, $above: null) {
+  @if $mobile {
+    @media (max-width: #{$mobile-width}) {
+      display: none;
+    }
+  }
+
+  @if $tablet {
+    @media (width > #{$mobile-width}) and (max-width: #{$tablet-width}) {
+      display: none;
+    }
+  }
+
+  @if $wide {
+    @media (width > #{$tablet-width}) {
+      display: none;
+    }
+  }
+
+  // ---- Hide below an arbitrary width (e.g. hide-on($below: 700px)).
+  @if $below {
+    @media (max-width: #{$below}) {
+      display: none;
+    }
+  }
+
+  // ---- Hide at an arbitrary width and wider (e.g. hide-on($above: 700px)).
+  @if $above {
+    @media (min-width: #{$above}) {
+      display: none;
+    }
   }
 }
 

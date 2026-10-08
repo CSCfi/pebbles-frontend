@@ -48,6 +48,7 @@ export class MainWorkspaceOwnerComponent implements OnInit, AfterViewInit, OnDes
   public context: Data;
   public workspaces: Workspace[] = null;
   public isWorkspaceDeleted = false;
+  public isJoinCodeCopied = false;
   public selectedTabType: TabType = TabType.Applications;
   public workspaceIdControl = new FormControl<string>('');
   public isAppFormOpen: boolean;
@@ -106,6 +107,10 @@ export class MainWorkspaceOwnerComponent implements OnInit, AfterViewInit, OnDes
 
   get isWorkspaceExpired(): boolean {
     return this.workspaceService.hasExpired(this.selectedWorkspace);
+  }
+
+  isExpired(workspace: Workspace): boolean {
+    return this.workspaceService.hasExpired(workspace);
   }
 
   get selectedWorkspace(): Workspace {
@@ -216,6 +221,7 @@ export class MainWorkspaceOwnerComponent implements OnInit, AfterViewInit, OnDes
   }
 
   selectWorkspace(workspaceId: string, tabType: TabType | undefined): void {
+    this.isJoinCodeCopied = false;
     if (this.isWorkspaceDeleted) {
       tabType = TabType.Applications;
     }

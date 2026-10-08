@@ -2,7 +2,14 @@
 @use 'utilities' as utils;
 @use 'base-styles' as base;
 
-@mixin header($border-bottom: false) {
+@mixin header($border-bottom: null, $header-height: null) {
+
+  @if $header-height {
+    :host {
+      --header-height: #{$header-height};
+    }
+  }
+
   .content-header-wrapper {
     @include utils.flex-col-block($type: center);
     flex: 0 0 var(--header-height);
@@ -23,7 +30,7 @@
     position: sticky !important;
     top: 0;
     z-index: 10;
-    flex: 0 0 var(--header-height);
+    flex: 0 0 calc(var(--header-height) - 5px);
     max-width: var(--container-width);
     width: 100%;
 

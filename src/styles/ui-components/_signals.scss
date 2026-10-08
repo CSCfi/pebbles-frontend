@@ -1,6 +1,7 @@
 // ---- src/styles/ui-components/_signals.scss
 
-@mixin badge-item($text: 'test', $role: neut, $position: before, $top: -2px) {
+@mixin badge-item($text: 'test', $role: neut, $position: before, $top: -2px,
+$outlined: false, $font-weight: null) {
   position: relative;
   top: $top;
   padding: 2px 8px;
@@ -8,8 +9,19 @@
   font-size: 1.1rem;
   line-height: 1.5rem;
   content: '#{$text}';
-  background: var(--#{$role}-clr-1);
   border-radius: 8px;
+  color: var(--#{$role}-clr-9);
+
+  @if $font-weight {
+    font-weight: $font-weight;
+  }
+
+  @if $outlined {
+    background: var(--#{$role}-clr-2);
+    border: 1px solid var(--#{$role}-clr-5);
+  } @else {
+    background: var(--#{$role}-clr-1);
+  }
 
   @if $position == 'before' {
     margin-right: 8px;
@@ -34,7 +46,6 @@
   top: 0;
   right: 0;
   padding: 0 10px;
-  border-top-right-radius: 3px;
   border-bottom-left-radius: 3px;
   font-size: 1rem;
   font-weight: 600;
