@@ -13,12 +13,39 @@
 @include layouts.content($type: stretch, $is-scrolling: true, $gap: 20px, $padding-top: 10px);
 @include layouts.status-block;
 
+:host > app-service-announcement {
+  display: none;
+}
+
+@media (max-width: #{base.$tablet-width-workspace-owner}) {
+  // `height: 100%` needs the definite-height ancestor `.main-page-wrapper` (100vh);
+  // with `.page-container { min-height: 0 }` the flex chain shrinks so inner scrollers engage.
+  :host {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  :host > app-service-announcement {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .tab-container app-service-announcement {
+    display: none;
+  }
+
+  .page-container {
+    min-height: 0;
+  }
+}
+
 .workspace-list-container {
   @include utils.flex-col-block($gap: 20px, $y-alignment: stretch);
   flex-basis: 350px;
   height: 100vh;
   overflow: hidden;
-  @include utils.shadow(0.1);
   background: var(--neut-clr-1);
 
   .tablet-workspace-list {
@@ -29,10 +56,6 @@
   @media (max-width: #{base.$tablet-width-workspace-owner}) {
     flex-basis: 210px;
     gap: 5px;
-    // `overflow: hidden` makes `min-height: auto` resolve to 0, which lets the
-    // flex chain shrink this container below its content when tab-container
-    // needs more room (tall member/image lists). Pinning to `min-content`
-    // keeps the Select workspace bar visible.
     min-height: min-content;
 
     .tablet-workspace-list {
@@ -56,20 +79,12 @@
     width: 100% !important;
     flex-basis: 160px !important;
     gap: 5px;
-    // `overflow: hidden` makes `min-height: auto` resolve to 0, which lets
-    // the flex chain shrink this container below its content when the
-    // tab-container needs more room (tall member/image lists). Pinning
-    // min-height to `min-content` keeps the Select workspace bar visible.
     min-height: min-content;
   }
 }
 
 .tab-container {
   flex: 1;
-  // Column flex: announcement on top (natural height), tab-group-wrapper
-  // fills the rest. Replaces an older row+wrap layout whose
-  // `mat-tab-group { height: 100vh }` clipped the bottom row when the
-  // announcement claimed cross-axis space.
   @include utils.flex-col-block($type: stretch, $gap: 5px);
   min-height: 0;
 
@@ -122,11 +137,6 @@
   // ----- Tablet
   @media (max-width: #{base.$tablet-width-workspace-owner}) {
     gap: 0;
-    // tab-container stays flex-col (from the outer @include flex-col-block)
-    // so the announcement sits *above* the tab content instead of competing
-    // with it for row width. The flex chain below propagates a definite
-    // height all the way down to mat-mdc-tab-body-content so the inner
-    // scroll engages.
 
     ::ng-deep.tab-group-wrapper {
       flex: 1 1 0;

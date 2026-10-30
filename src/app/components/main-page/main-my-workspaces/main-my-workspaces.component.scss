@@ -1,4 +1,4 @@
-// ---- src/app/components/main-page/main-my-workspaces/main-my-workspaces.component.scss
+// ---- main-my-workspaces.component.scss
 
 @use 'base-styles' as base;
 @use 'ui-components' as uis;
@@ -10,13 +10,6 @@
 @include layouts.content($type: stretch, $is-scrolling: true, $gap: 20px, $padding-top: 10px);
 @include layouts.status-block;
 
-// Single-scrollbar layout: workspace list scrolls inside content-container
-// when total content exceeds viewport; otherwise sized to content (no
-// trailing empty scroll area). Works with or without announcements.
-//
-// :host must be a flex container so the page-container inside can use
-// flex-grow + min-height: 0 to fill main-page-wrapper's 100vh without
-// expanding past it.
 :host {
   display: flex;
   flex-direction: column;

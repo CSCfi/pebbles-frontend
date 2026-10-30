@@ -1,4 +1,5 @@
 <div class="page-container">
+  <app-service-announcement [context]="context"></app-service-announcement>
   <div class="content-header-wrapper">
     <div class="content-header-container">
       <app-main-content-header (emitApplyFilter)="applyFilter($event)"
@@ -29,7 +30,6 @@
       </div>
     </div>
   </div>
-  <app-service-announcement [context]="context"></app-service-announcement>
   @if (filteredWorkspaces !== null) {
     <div class="content-container">
       @if (workspaceCount > 0) {

@@ -8,6 +8,8 @@
     </div>
   </div>
 
+  <app-service-announcement [context]="context"></app-service-announcement>
+
   <app-header [isNaviVisible]="true"
               [logoMarkSize]="40"
               [logoTypeSize]="2.2"
@@ -15,9 +17,6 @@
   </app-header>
 
   <div class="main-content">
-    <!--  Service Announcement 'welcome'  -->
-    <app-service-announcement [context]="context"></app-service-announcement>
-
     <div id="jumbotron" role="main">
       <app-welcome-login (emitSpecialLogin)="openSpecialLoginDialog()" [context]="context"></app-welcome-login>
     </div>

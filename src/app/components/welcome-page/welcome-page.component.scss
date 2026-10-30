@@ -6,6 +6,8 @@
 .page-wrapper {
   @include utils.flex-col-block($type: center);
   position: relative;
+  // ---- forces a new stacking context, keeping the page's high z-indexes below modal overlays
+  isolation: isolate;
   overflow: hidden;
   color: white;
   background-color: var(--prim-clr-9);
@@ -27,15 +29,6 @@
     flex: 1 0 auto;
     padding: 0 20px;
     margin-bottom: 50px;
-
-    app-service-announcement {
-      ::ng-deep.service-announcement-item {
-        max-width: var(--container-width);
-        margin-top: 20px !important;
-        margin-right: auto;
-        margin-left: auto;
-      }
-    }
   }
 
   app-footer {
@@ -67,7 +60,7 @@
 .special-login-error {
   @include uis.warning-message;
   @include uis.deco-text($color: var(--warn-clr-7), $font-size: 1.4rem, $font-weight: 400, $gap: 10px,
-    $icon: error, $icon-color: var(--warn-clr-6), $icon-size: 2.4rem);
+  $icon: error, $icon-color: var(--warn-clr-6), $icon-size: 2.4rem);
   margin-top: 15px;
 }
 

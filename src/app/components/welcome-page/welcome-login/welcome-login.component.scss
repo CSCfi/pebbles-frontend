@@ -78,7 +78,7 @@ app-service-announcement {
 // ----- Tablet
 @media (max-width: base.$tablet-width) {
   .welcome-content-wrapper {
-    @include utils.flex-col-block($y-alignment: center);
+    @include utils.flex-col-block($y-alignment: center, $gap: 30px);
   }
 
   .login-wrapper {

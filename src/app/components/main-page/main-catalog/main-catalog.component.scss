@@ -9,6 +9,24 @@
 @include layouts.content($type: stretch, $is-widen: true, $gap: 0, $padding-top: 0);
 @include layouts.status-block;
 
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.page-container {
+  min-height: 0;
+}
+
+.content-container {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
 .join-workspace-button {
   @include uis.button(
           $role: prim, $font-size: 1.6rem, $style: 'flat',

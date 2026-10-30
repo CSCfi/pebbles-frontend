@@ -1,7 +1,9 @@
 @for (item of getServiceAnnouncements(); track item) {
   <div [ngClass]="getServiceAnnouncementType(item.level)"
        class="service-announcement-item">
-    <span [innerHTML]="item.subject" class="service-announcement-subject"></span>
-    <span [innerHTML]="item.content" class="service-announcement-content render-hyperlinks-dark-bg"></span>
+    <div class="service-announcement-text">
+      <span [innerHTML]="item.subject" class="service-announcement-subject"></span>
+      <span [innerHTML]="item.content" class="service-announcement-content"></span>
+    </div>
   </div>
 }

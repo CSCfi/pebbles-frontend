@@ -1,45 +1,97 @@
-.service-announcement-item {
-  position: relative;
-  z-index: 5000;
-  padding: 15px;
-  margin: 2px 2px 10px;
-  color: white;
-  background: rgb(0, 10, 49, 0.6);
-  border-radius: 4px;
+@use 'ui-components' as uis;
 
-  &.general {
-    color: var(--prim-clr-9);
-    background-color: var(--prim-clr-3);
+@mixin announcement-style($role, $text-color: 9, $theme-color: 6, $icon: null) {
+  color: var(--#{$role}-clr-#{$text-color});
+  background-color: var(--#{$role}-clr-0);
+  border-top-color: var(--#{$role}-clr-#{$theme-color});
+
+  &::before {
+    color: var(--#{$role}-clr-#{$theme-color});
+    @if $icon {
+      content: '#{$icon}';
+    }
   }
 
-  &.important {
-    font-weight: bold;
-    color: var(--acc-clr-8);
-    background-color: var(--acc-clr-1);
-    border: 3px solid var(--acc-clr-5);
-  }
-
-  &.critical {
-    font-weight: bold;
-    color: var(--warn-clr-9);
-    background-color: var(--warn-clr-2);
-    border: 3px solid var(--warn-clr-6);
-  }
-
-  strong {
-    margin-right: 5px;
-    text-transform: uppercase;
-
-    &::after {
-      content: ':';
+  .service-announcement-content {
+    ::ng-deep code {
+      @include uis.highlight-text($font-size: 1.0rem, $highlight: var(--#{$role}-clr-8), $color: white, $margin-top: 0, $margin-left: 0, $padding: 1px 6px);
+      font-family: monospace;
     }
   }
 }
 
-.service-announcement-subject {
-  margin-right: 10px;
+:host {
+  display: block;
+  width: 100%;
 }
 
-.service-announcement-content {
-  font-weight: normal;
+.service-announcement-item {
+  position: relative;
+  z-index: 5000;
+  // Full-bleed background; content lines up with the shared container width
+  padding: 8px max(20px, calc((100% - var(--container-width)) / 2)) 10px;
+  margin: 0;
+  color: var(--gray-clr-8);
+  line-height: 1.4;
+  border-radius: 0;
+  border-top: 4px solid transparent; // colour set per level below
+  border-bottom: 1px solid var(--neut-clr-3);
+  box-shadow: 0 2px 2px rgb(0, 0, 0, 0.08);
+
+  @include uis.icon($icon: info, $type: 'Icons', $size: 3.6rem, $gap: 15px);
+
+  // level 1
+  &.default {
+    @include announcement-style(sec);
+  }
+
+  // level 2
+  &.general {
+    @include announcement-style(prim, $icon: feedback);
+  }
+
+  // level 3
+  &.important {
+    @include announcement-style(acc, $text-color: 8, $theme-color: 5, $icon: campaign);
+  }
+
+  // level 4
+  &.critical {
+    @include announcement-style(warn, $icon: warning);
+  }
+
+  .service-announcement-text {
+    flex: 1;
+  }
+
+  .service-announcement-subject {
+    display: block;
+    margin-bottom: 0;
+    font-weight: bold;
+  }
+
+  .service-announcement-content {
+    font-weight: normal;
+    font-size: 1.25rem;
+    @include uis.common-link;
+
+    ::ng-deep {
+      p {
+        margin: 0;
+      }
+
+      ul, ol {
+        margin: 2px 0;
+        padding-left: 14px;
+      }
+
+      ul {
+        list-style: disc;
+      }
+
+      ol {
+        list-style: decimal;
+      }
+    }
+  }
 }
