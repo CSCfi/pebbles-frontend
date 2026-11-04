@@ -1,4 +1,4 @@
-FROM docker.io/nginxinc/nginx-unprivileged:1.31-alpine
+FROM docker.io/nginx/nginx-unprivileged:1.31-alpine
 LABEL maintainer="Noppe Team <noppe@csc.fi>"
 ARG PB_APP_VERSION="not-set"
 USER root

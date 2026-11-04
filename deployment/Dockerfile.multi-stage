@@ -24,7 +24,7 @@ RUN echo "{\"appVersion\": \"$PB_APP_VERSION\"}" > dist/pebbles-frontend/browser
 #-----------------------------------------------------------------------------
 
 # Stage two: runtime
-FROM docker.io/nginxinc/nginx-unprivileged:1.31-alpine
+FROM docker.io/nginx/nginx-unprivileged:1.31-alpine
 LABEL maintainer="Noppe Team <noppe@csc.fi>"
 USER root
 

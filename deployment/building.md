@@ -1,7 +1,7 @@
 # Building container image
 
 We have two options to build the container image, namely single stage and multi-stage ways. Both produce
-a `nginxinc/nginx-unprivileged` -based runtime image as the end result. The image runs as the non-root
+a `nginx/nginx-unprivileged` -based runtime image as the end result. The image runs as the non-root
 `nginx` user (UID 101) and listens on port 8080, so it works without privileged host configuration.
 
 # Single stage build
