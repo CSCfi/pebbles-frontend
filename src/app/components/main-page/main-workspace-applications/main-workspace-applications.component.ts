@@ -1,5 +1,5 @@
 import { SelectionModel } from '@angular/cdk/collections';
-import { Component, inject, Input, OnChanges, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatTableDataSource } from '@angular/material/table';
@@ -85,8 +85,13 @@ export class MainWorkspaceApplicationsComponent implements OnInit, OnDestroy, On
     }));
   }
 
-  ngOnChanges(): void {
-    // selected workspace changed, clear old data and rebuild data source
+  ngOnChanges(changes: SimpleChanges): void {
+    // the workspace input is re-emitted on every workspace refresh, so compare ids
+    const ws = changes.workspace;
+    if (ws && ws.previousValue?.id !== ws.currentValue?.id && this.paginator) {
+      this.paginator.pageIndex = 0;
+    }
+    // clear old data and rebuild data source
     this.dataSource = null;
     this.rebuildDataSource();
   }

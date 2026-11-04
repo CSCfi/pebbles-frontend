@@ -249,7 +249,9 @@
 
       <!-- Paginator -->
       <div [hidden]="!isPaginatorVisible">
+        <!-- explicit page size: a re-created paginator would otherwise adopt pageSizeOptions[0] -->
         <mat-paginator
+            [pageSize]="minUnitNumber"
             [pageSizeOptions]="pageSizeOptions">
         </mat-paginator>
       </div>
