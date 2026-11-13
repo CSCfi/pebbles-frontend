@@ -231,6 +231,9 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
       isEnableUserWorkFolder: [''],
       environmentVars: '',
     });
+    // ---- Memory options must include the current value
+    this.applicationItemEditFormGroup.controls.sessionMemoryGiB.valueChanges.subscribe(() =>
+      this.availableMemoryOptions = this.getMemoryOptions());
   }
 
   setCreationForm(): void {
@@ -249,7 +252,9 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
 
     // ---- Session information
     formControls.sessionLifetimeHours.setValue(4);
-    formControls.sessionMemoryGiB.setValue(1);
+    if (!formControls.sessionMemoryGiB.value) {
+      formControls.sessionMemoryGiB.setValue(1);
+    }
     formControls.downloadMethod.setValue('none');
     formControls.isEnableSharedFolder.setValue(!this.isWorkspacePublic);
     formControls.isEnableUserWorkFolder.setValue(!this.isWorkspacePublic);
@@ -268,9 +273,6 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
   setEditForm(application: Application): void {
     const formControls = this.applicationItemEditFormGroup.controls;
     const appConfig = this.application.config;
-
-    // Make sure the current application memory is present in memory options
-    this.availableMemoryOptions = this.getMemoryOptions();
 
     // ---- Application information
     formControls.name.setValue(application.name);
@@ -424,7 +426,9 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
     if (tmpl.base_config.labels) {
       this.selectedLabels = tmpl.base_config.labels.slice();
     }
-    formControls.sessionMemoryGiB.setValue(tmpl.base_config.memory_gib);
+    if (tmpl.base_config.memory_gib) {
+      formControls.sessionMemoryGiB.setValue(tmpl.base_config.memory_gib);
+    }
     // formControls.imageUrl.setValue(tmpl.base_config.image);
     formControls.applicationTemplateId.setValue(id);
     this.applicationTemplateDataSource = this.composeApplicationTemplateDataSource(this.selectedApplicationTemplate);
@@ -476,9 +480,9 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
   getMemoryOptions(): any[] {
     // get the workspace session memory limit to calculate the number of parallel sessions per option
     const workspaceMemGiB = this.workspaceService.getWorkspaceById(this.workspaceId)?.memory_limit_gib;
-    let sessionMemoryMaxGiB = this.application?.attribute_limits.find((obj: AttributeLimit) =>
+    let sessionMemoryMaxGiB = this.application?.attribute_limits?.find((obj: AttributeLimit) =>
       obj.name == "memory_gib"
-    ).max;
+    )?.max;
     if (!sessionMemoryMaxGiB) {
       sessionMemoryMaxGiB = 8;
     }
@@ -487,10 +491,12 @@ export class MainApplicationAdvancedFormComponent implements OnInit {
     let allMemoryOptions =
       [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256];
     let memoryOptions = allMemoryOptions.filter((option) => option <= sessionMemoryMaxGiB);
-    // make sure any existing non-standard memory option is present
-    if (!this.isCreationMode) {
-      if (this.application.config.memory_gib && !memoryOptions.includes(this.application.config.memory_gib)) {
-        memoryOptions.push(this.application.config.memory_gib);
+    // ---- keep the saved and current values selectable
+    const savedMemGiB = this.application?.config.memory_gib;
+    const currentMemGiB = this.applicationItemEditFormGroup?.controls.sessionMemoryGiB.value;
+    for (const memGiB of [savedMemGiB, currentMemGiB]) {
+      if (memGiB && !memoryOptions.includes(memGiB)) {
+        memoryOptions.push(memGiB);
       }
     }
     if (!memoryOptions.includes(sessionMemoryMaxGiB)) {
