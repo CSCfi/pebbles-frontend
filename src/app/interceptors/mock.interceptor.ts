@@ -13,6 +13,8 @@ import * as TESTDATA from './mock-data';
 // endpoint that can be accessed without authentication
 const NO_AUTH_ENDPOINTS = ['sessions', 'config', 'service_announcements_public'];
 
+export const MOCK_AGREEMENT_VERSION = 'mock-1';
+
 export class MockInterceptorOptions {
   public static AUTHENTICATION_ENABLED: boolean = true;
 }
@@ -156,15 +158,25 @@ export const mockInterceptor: HttpInterceptorFn = (
   // route functions
 
   function authenticate() {
-    const {ext_id, password} = body;
+    const {ext_id, password, agreement_sign, agreement_version} = body;
     const users = database.users;
     const user = users.find(x => x.ext_id === ext_id && x.password === password);
     if (!user) {
       return error('Login or password is incorrect');
     }
+    // acceptance is not stored, every login asks for the terms
+    if (!agreement_sign || (agreement_version || '') !== MOCK_AGREEMENT_VERSION) {
+      return ok({
+        user_id: user.id,
+        terms_agreed: false,
+        terms_updated: !!agreement_sign,
+        agreement_version: MOCK_AGREEMENT_VERSION,
+      });
+    }
     return ok({
       user_id: user.id,
       token: 'fake-token',
+      terms_agreed: true,
       is_admin: user.is_admin,
       is_workspace_owner: user.is_workspace_owner,
       is_workspace_manager: user.is_workspace_manager,

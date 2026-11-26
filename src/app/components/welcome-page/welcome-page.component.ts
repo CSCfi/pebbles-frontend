@@ -31,6 +31,9 @@ export class WelcomePageComponent implements OnInit {
 
   public loginClicked: boolean;
   public acceptTermsClicked: boolean;
+  public termsUpdated = false;
+  // the version of the terms the dialog is showing, echoed back on acceptance
+  public agreementVersion: string = null;
   public loginFormGroup: UntypedFormGroup;
 
   readonly dialog = inject(MatDialog);
@@ -60,6 +63,7 @@ export class WelcomePageComponent implements OnInit {
     this.authService.login(ext_id, password).pipe(
       tap(session => {
         if (!session.terms_agreed) {
+          this.setTermsPrompt(session);
           this.dialogRef.close();
           this.openSpecialLoginDialogTerms();
           return;
@@ -86,12 +90,18 @@ export class WelcomePageComponent implements OnInit {
   }
 
   onTermsAgree(): void {
+    this.loginError = [];
     this.acceptTermsClicked = true;
     const ext_id = this.loginFormGroup.controls.ext_id.value.trim();
     const password = this.loginFormGroup.controls.password.value.trim();
     const agreement_sign: string = 'signed';
-    this.authService.login(ext_id, password, agreement_sign).pipe(
+    this.authService.login(ext_id, password, agreement_sign, this.agreementVersion).pipe(
       tap(session => {
+        if (!session.terms_agreed) {
+          // the terms changed while the dialog was open, ask again
+          this.setTermsPrompt(session);
+          return;
+        }
         localStorage.setItem('token', btoa(session.token + ':'));
         localStorage.setItem('user_id', session.user_id);
         localStorage.setItem('user_name', ext_id);
@@ -140,6 +150,11 @@ export class WelcomePageComponent implements OnInit {
       height: 'auto',
       width: '400px',
     });
+  }
+
+  private setTermsPrompt(session: any): void {
+    this.termsUpdated = session.terms_updated;
+    this.agreementVersion = session.agreement_version;
   }
 
   openSpecialLoginDialogTerms(): void {

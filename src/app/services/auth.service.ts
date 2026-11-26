@@ -25,10 +25,15 @@ export class AuthService {
     return localStorage.getItem('is_workspace_manager') === 'true';
   }
 
-  login(ext_id: string, password: string, agreement_sign: string = null): Observable<any> {
+  login(ext_id: string, password: string, agreement_sign: string = null,
+        agreement_version: string = null): Observable<any> {
     const url = `${buildConfiguration.apiUrl}/sessions`;
-    return this.http.post(url, {ext_id, password, agreement_sign}).pipe(
-      tap(_ => {
+    return this.http.post(url, {ext_id, password, agreement_sign, agreement_version}).pipe(
+      tap(session => {
+        // a reply that asks to accept the terms first carries no token
+        if (!session.token) {
+          return;
+        }
         // defer the event to the next tick so that localstorage is populated properly before the call
         window.setTimeout(() => this.eventService.loginStatus$.next(LoginStatusChange.login), 1);
       })

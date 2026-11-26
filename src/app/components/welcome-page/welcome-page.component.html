@@ -70,7 +70,12 @@
             [formGroup]="loginFormGroup">
         <mat-dialog-content>
 
-          <p>Before continuing, you need to agree to our
+          <p>
+            @if (termsUpdated) {
+              Our Terms of Use have been updated. To continue, you need to agree to the current
+            } @else {
+              Before continuing, you need to agree to our
+            }
             <a href="{{ publicConfigService.getTermsOfUseUrl() }}" rel="noopener" target="_blank"> Terms of Use, </a>
             including sections concerning use of
             <a href="{{ publicConfigService.getCookiesPolicyUrl() }}" rel="noopener" target="_blank"> Cookies </a>
@@ -78,6 +83,9 @@
             <a href="{{ publicConfigService.getPrivacyPolicyUrl() }}" rel="noopener" target="_blank"> Privacy
               Policy.</a>
           </p>
+          @if (agreementVersion) {
+            <p class="terms-version">Terms version: {{ agreementVersion }}</p>
+          }
           @for (err of loginError; track err) {
             <div class="special-login-error">
               <span>{{ err }}</span>
