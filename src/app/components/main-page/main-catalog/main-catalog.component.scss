@@ -6,25 +6,33 @@
 
 @include layouts.page($bg-color: var(--neut-clr-2));
 @include layouts.header;
-@include layouts.content($type: stretch, $is-widen: true, $gap: 0, $padding-top: 0);
+@include layouts.content($type: stretch, $is-widen: true, $gap: 0, $padding-top: 0, $fill: true, $host-flex: 1 1 auto);
 @include layouts.status-block;
+@include uis.scrollable-tab-body;
 
-:host {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-}
+// Match .tab-content side padding (room for the announcement fabs); mobile keeps 0
+.content-header-wrapper {
+  // Same scrollbar gutter as the tab body; scrollbar-gutter needs non-visible overflow
+  overflow: hidden;
+  scrollbar-gutter: stable;
 
-.page-container {
-  min-height: 0;
-}
+  @media (width > #{base.$mobile-width}) {
+    padding-left: 40px;
+    padding-right: 40px;
 
-.content-container {
-  flex: 1 1 auto;
-  height: auto;
-  min-height: 0;
-  max-height: none;
+    // Keep the Join workspace button on the first row; a wrapped row is clipped by overflow: hidden
+    .content-header-container {
+      flex-wrap: nowrap;
+    }
+
+    app-main-content-header {
+      min-width: 0;
+    }
+
+    .join-workspace-button {
+      flex-shrink: 0;
+    }
+  }
 }
 
 .join-workspace-button {
@@ -32,12 +40,22 @@
           $role: prim, $font-size: 1.6rem, $style: 'flat',
           $width: auto, $height: 40px,
           $icon: 'vpn_key', $icon-family: 'Filled');
+
+  // Bring back the label that t-omit hides on tablet and mobile
+  @media (max-width: #{base.$tablet-width}) {
+    &:hover,
+    &:focus-visible {
+      gap: 8px !important;
+
+      span {
+        display: inline;
+      }
+    }
+  }
 }
 
 ::ng-deep .mat-mdc-tab-group {
-  flex: 1 1 auto;
   max-width: 100% !important;
-  min-height: 0 !important;
 
   .mat-mdc-tab-header {
     --mat-tab-container-height: 38px;
@@ -62,25 +80,26 @@
     }
   }
 
-  // flex + min-height: 0 (not a fixed calc) so the wrapper shrinks around
-  // any announcement above it; Material's .mat-mdc-tab-body-active then
-  // scrolls the cards via its own overflow-y: auto.
   .mat-mdc-tab-body-wrapper {
-    flex: 1 1 auto;
-    min-height: 0;
     padding: 0;
     background: var(--neut-clr-1);
     border-top: 1px solid var(--neut-clr-3);
 
+    // Reserve the scrollbar width so items align with the header
+    .mat-mdc-tab-body-content {
+      scrollbar-gutter: stable;
+    }
+
     .tab-content {
       height: 100%;
-      padding: 0 base.$page-side-padding;
+      // Leave room for the floating announcement fabs
+      padding: 0 40px;
     }
   }
 }
 
 .application-item-container {
-  @include utils.flex-col-block($gap: 10px, $type: center);
+  @include utils.flex-col-block($gap: 5px, $type: center);
   padding-top: 20px;
   padding-bottom: 50px;
 }
@@ -104,19 +123,32 @@
     padding-bottom: 100px !important;
   }
 
-  // Safari: let the column header size to content (not the pinned header-height) so the Join
-  // workspace button drops below the title+search as a full-width bar.
+  // Safari: let the header size to content (not the pinned header-height)
   .content-header-wrapper {
     flex: none;
   }
 
-  .content-header-container {
-    flex: none !important;
+  .content-container {
+    padding-left: 0;
+    padding-right: 0;
   }
 
-  .content-header-container .join-workspace-button {
-    width: 100%;
-    flex: 0 0 auto;
+  // Search and the icon-only Join workspace button share one row
+  .content-header-container {
+    flex: none !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 10px !important;
+    padding-bottom: 12px;
+
+    app-main-content-header {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .join-workspace-button {
+      flex: 0 0 auto;
+    }
   }
 
   ::ng-deep.mat-mdc-tab-header .mat-mdc-tab-labels {

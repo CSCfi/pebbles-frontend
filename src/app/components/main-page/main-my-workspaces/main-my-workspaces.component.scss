@@ -7,35 +7,69 @@
 
 @include layouts.page;
 @include layouts.header;
-@include layouts.content($type: stretch, $is-scrolling: true, $gap: 20px, $padding-top: 10px);
+@include layouts.content($type: stretch, $gap: 20px, $padding-top: 10px, $is-scrolling: true, $fill: true);
 @include layouts.status-block;
 
-:host {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
-}
-
-.page-container {
-  min-height: 0;
-}
-
-.content-header-wrapper,
-app-service-announcement {
+.content-header-wrapper {
   flex-shrink: 0;
 }
 
+// Room for the announcement fabs; mobile keeps 0
+.content-header-wrapper {
+  // Same scrollbar gutter as .content-container; scrollbar-gutter needs non-visible overflow
+  overflow: hidden;
+  scrollbar-gutter: stable;
+
+  @media (width > #{base.$mobile-width}) {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+
+  // Keep search and buttons on one row; a wrapped row is clipped by overflow: hidden
+  .content-header-container {
+    flex-wrap: nowrap;
+
+    @media (max-width: #{base.$mobile-width}) {
+      flex: none !important;
+      flex-direction: row !important;
+      align-items: center;
+      gap: 10px !important;
+      padding-bottom: 12px;
+    }
+  }
+
+  app-main-content-header {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .header-functions {
+    flex: 0 0 auto;
+
+    button {
+      flex-grow: 0;
+    }
+  }
+
+  // Safari: let the header size to content (not the pinned header-height)
+  @media (max-width: #{base.$mobile-width}) {
+    flex: none;
+  }
+}
+
 .content-container {
-  flex: 0 1 auto !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0;
-  overflow-y: auto;
+  // Reserve the scrollbar width so the items align with the header
+  scrollbar-gutter: stable;
+
+  // Match the header side padding; mobile keeps layouts.content's padding
+  @media (width > #{base.$mobile-width}) {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
 }
 
 .workspace-list {
-  @include utils.flex-col-block($gap: 20px);
+  @include utils.flex-col-block($gap: 8px);
   padding-bottom: 200px;
 }
 

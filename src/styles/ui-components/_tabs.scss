@@ -1,0 +1,15 @@
+// ---- styles/ui-components/_tabs.scss
+
+// ---- Keep the tabs fixed and let Material's active tab body scroll.
+// ---- Needs a flex column parent with a bounded height, e.g. layouts.content($fill: true).
+@mixin scrollable-tab-body {
+  :host ::ng-deep .mat-mdc-tab-group {
+    flex: 1 1 auto;
+    min-height: 0;
+
+    .mat-mdc-tab-body-wrapper {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+  }
+}

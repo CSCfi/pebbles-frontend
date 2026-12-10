@@ -1,3 +1,4 @@
+@use 'base-styles' as base;
 @use 'ui-components' as uis;
 
 @mixin announcement-style($role, $text-color: 9, $theme-color: 6, $icon: null) {
@@ -18,6 +19,17 @@
       font-family: monospace;
     }
   }
+
+  .service-announcement-dismiss {
+    &:hover {
+      background-color: var(--#{$role}-clr-1);
+      color: var(--#{$role}-clr-#{$theme-color});
+    }
+
+    &:focus-visible {
+      outline-color: var(--#{$role}-clr-#{$theme-color});
+    }
+  }
 }
 
 :host {
@@ -28,8 +40,7 @@
 .service-announcement-item {
   position: relative;
   z-index: 5000;
-  // Full-bleed background; content lines up with the shared container width
-  padding: 8px max(20px, calc((100% - var(--container-width)) / 2)) 10px;
+  padding: 8px max(40px, calc((100% - var(--container-width)) / 2)) 14px;
   margin: 0;
   color: var(--gray-clr-8);
   line-height: 1.4;
@@ -40,23 +51,50 @@
 
   @include uis.icon($icon: info, $type: 'Icons', $size: 3.6rem, $gap: 15px);
 
-  // level 1
-  &.default {
-    @include announcement-style(sec);
+  // ---- Keep the icon at the top of multi-line text (overrides the mixin's center; `& {}` keeps it after the mixin)
+  & {
+    align-items: flex-start;
   }
 
-  // level 2
-  &.general {
-    @include announcement-style(prim, $icon: feedback);
+  &::before {
+    max-height: 40px;
   }
 
-  // level 3
-  &.important {
+  // Match the page content's side padding on mobile
+  @media (max-width: #{base.$mobile-width}) {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  :host-context(app-welcome-login) & {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  // ---- Keep the announcement banner behind the opened mobile menu list
+  :host-context(.main-page-wrapper) & {
+    @media (max-width: #{base.$mobile-width}) {
+      z-index: auto;
+    }
+  }
+
+  // ---- General
+  &.level-1 {
+    @include announcement-style(prim);
+  }
+
+  // ---- News
+  &.level-2 {
+    @include announcement-style(sec, $icon: notifications);
+  }
+
+  // ---- Important
+  &.level-3 {
     @include announcement-style(acc, $text-color: 8, $theme-color: 5, $icon: campaign);
   }
 
-  // level 4
-  &.critical {
+  // ---- Warning
+  &.level-4 {
     @include announcement-style(warn, $icon: warning);
   }
 
@@ -93,5 +131,189 @@
         list-style: decimal;
       }
     }
+  }
+
+  .service-announcement-dismiss {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    max-height: 40px;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    opacity: 0.55;
+    transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+
+    @include uis.icon($icon: close, $size: 2rem, $gap: 0, $icon-only: true);
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      opacity: 1;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+    }
+  }
+}
+
+@mixin fab-style($role, $theme-color: 6, $icon: null) {
+  color: var(--#{$role}-clr-#{$theme-color});
+  background-color: var(--#{$role}-clr-0);
+
+  @if $icon {
+    &::before {
+      content: '#{$icon}';
+    }
+  }
+
+  &:hover {
+    background-color: var(--#{$role}-clr-1);
+  }
+
+  &:focus-visible {
+    outline-color: var(--#{$role}-clr-#{$theme-color});
+  }
+
+  .service-announcement-fab-tooltip {
+    border-top-color: var(--#{$role}-clr-#{$theme-color});
+  }
+}
+
+$fab-width: 50px;
+$fab-width-mobile: 38px;
+$fab-gap: 0px;
+$fab-pull: 18px;
+$fab-icon-offset: 18px;
+
+// ---- Pull-tabs hang from the top edge:
+.service-announcement-fabs {
+  position: fixed;
+  right: 0;
+  top: 0;
+  z-index: 5000;
+  // ---- Distance from the top to the icon centre
+  --fab-icon-center: 17px;
+  --fab-width: #{$fab-width};
+  width: var(--fab-width);
+  height: calc(var(--fab-icon-center) + #{$fab-icon-offset});
+
+  @media (max-width: #{base.$mobile-width}) {
+    --fab-width: #{$fab-width-mobile};
+  }
+
+  :host-context(.main-page-wrapper) & {
+    @media (max-width: #{base.$mobile-width}) {
+      right: 40px;
+      --fab-icon-center: calc(var(--mobile-nav-header-height) / 2 + 2px);
+      z-index: 1000;
+    }
+  }
+
+  // ---- Grow with the lined-up tabs so the hover isn't lost in the gaps
+  &:hover,
+  &:focus-within {
+    width: calc(var(--count) * (var(--fab-width) + #{$fab-gap}) - #{$fab-gap});
+
+    .service-announcement-fab {
+      opacity: 1;
+      transform: translateX(calc(var(--index) * -1 * (var(--fab-width) + #{$fab-gap})));
+    }
+  }
+}
+
+.service-announcement-fab {
+  position: absolute;
+  top: 0;
+  right: 0;
+  // ---- First tab on top of the stack
+  z-index: calc(100 - var(--index));
+  // ---- Hidden behind the first tab until hover
+  opacity: 0;
+  width: var(--fab-width);
+  height: calc(var(--fab-icon-center) + #{$fab-icon-offset});
+  padding: 0 0 #{$fab-icon-offset - 10px};
+  cursor: pointer;
+  border: none;
+  border-radius: 0 0 0 3px;
+  box-shadow: 0 1px 2px rgb(0, 0, 0, 0.2);
+  transition: background-color 0.15s ease, opacity 0.2s ease, transform 0.2s ease, height 0.2s ease;
+  flex-direction: column;
+
+  @include uis.icon($icon: info, $type: 'Icons', $size: 2rem, $gap: 2px, $icon-only: true);
+  justify-content: flex-end;
+
+  @media (max-width: #{base.$mobile-width}) {
+    border-radius: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+  }
+
+  &:first-child {
+    opacity: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    height: calc(var(--fab-icon-center) + #{$fab-icon-offset + $fab-pull});
+
+    .service-announcement-fab-tooltip {
+      display: flex;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  &.level-1 {
+    @include fab-style(prim, $theme-color: 7);
+  }
+
+  &.level-2 {
+    @include fab-style(sec, $theme-color: 7, $icon: notifications);
+  }
+
+  &.level-3 {
+    @include fab-style(acc, $icon: campaign);
+  }
+
+  &.level-4 {
+    @include fab-style(warn, $icon: warning);
+  }
+}
+
+.service-announcement-fab-tooltip {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 180px;
+  padding: 3px 6px 4px;
+  text-align: center;
+  pointer-events: none;
+  background: white;
+  border: 1px solid var(--neut-clr-3);
+  border-top: 3px solid transparent;
+  border-radius: 2px;
+  box-shadow: 0 2px 6px rgb(0, 0, 0, 0.12);
+
+  .service-announcement-fab-subject {
+    display: block;
+    overflow: hidden;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: var(--gray-clr-8);
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 }

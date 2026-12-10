@@ -6,7 +6,7 @@
 
 @include layouts.page;
 @include layouts.header;
-@include layouts.content($type: stretch, $gap: 25px);
+@include layouts.content($type: stretch, $gap: 25px, $is-scrolling: true, $fill: true);
 @include layouts.status-block;
 @include layouts.terminal-block;
 
@@ -74,7 +74,8 @@
 }
 
 .table-container {
-  @include uis.table;
+  @include uis.table($header-bg: var(--neut-clr-1));
+  padding-bottom: 50px;
 
   .mat-column-isSelected {
     @include uis.table-width-fix($width: 40px);
@@ -159,11 +160,5 @@
 
   section {
     flex: 0 1 auto !important;
-  }
-}
-
-@media (max-width: #{base.$mobile-width}) {
-  .table-container {
-    padding-bottom: 50px;
   }
 }

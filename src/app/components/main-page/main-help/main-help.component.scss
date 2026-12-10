@@ -7,12 +7,14 @@
 
 @include layouts.page;
 @include layouts.header;
-@include layouts.content($type: stretch, $is-scrolling: false, $max-width: var(--container-width));
+@include layouts.content($type: stretch, $is-widen: true, $gap: 0, $padding-top: 0, $fill: true);
+@include uis.scrollable-tab-body;
 
 ::ng-deep .mat-mdc-tab-group .mat-mdc-tab {
 
   background: white;
   border: 1px solid var(--neut-clr-2);
+  border-bottom: none;
 
   .tab-title {
     @include base.headline-4($weight: 700);
@@ -38,8 +40,16 @@
   }
 }
 
+::ng-deep.mat-mdc-tab-header {
+  border-bottom: 1px solid var(--neut-clr-3);
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
 ::ng-deep.mat-mdc-tab-labels {
   gap: 10px;
+  max-width: base.$container-width;
+  margin: 0 auto;
 
   .mdc-tab {
     flex: 1;
@@ -48,13 +58,10 @@
 
 ::ng-deep.mat-mdc-tab-body {
   align-items: center;
-  height: auto !important;
-  overflow: hidden !important;
 
   .mat-mdc-tab-body-content {
     @include utils.flex-col-block($type: center);
-    padding-top: 40px !important;
-    padding-bottom: 20px !important;
+    padding: 40px 30px 50px 30px !important;
   }
 
   .mat-expansion-panel {
@@ -131,8 +138,29 @@
 // --------------- Mobile Mode
 
 @media (max-width: #{base.$mobile-width}) {
-  ::ng-deep .mat-mdc-tab-labels {
-    flex-direction: column;
+  ::ng-deep.mat-mdc-tab-header {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  ::ng-deep.mat-mdc-tab-labels {
+    gap: 0;
+
+    .mdc-tab {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 0 5px;
+
+      .tab-title::before {
+        display: none;
+      }
+    }
+  }
+
+  ::ng-deep.mat-mdc-tab-body .mat-mdc-tab-body-content {
+    padding-top: 20px !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
 }
 

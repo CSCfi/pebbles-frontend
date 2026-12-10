@@ -3,6 +3,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { ENVIRONMENT_SPECIFIC_INTERCEPTORS } from '../../environments/environment';
 import { AuthService } from './auth.service';
+import { ServiceAnnouncementService } from './service-announcement.service';
 import { MOCK_AGREEMENT_VERSION } from '../interceptors/mock.interceptor';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { of } from 'rxjs';
@@ -68,6 +69,24 @@ describe('AuthService', () => {
         done();
       });
     });
+
+  it('should clear the session but keep dismissed announcements on logout', () => {
+    const dismissedKey = ServiceAnnouncementService.DISMISSED_STORAGE_KEY;
+    const dismissed = JSON.stringify(['sa-1:2026-11-01T09:00:00Z']);
+    localStorage.setItem('token', 'fake-token');
+    localStorage.setItem('user_name', 'admin@example.org');
+    localStorage.setItem(dismissedKey, dismissed);
+    // Stop the redirect to the sign-out page
+    const open = spyOn(window, 'open');
+
+    service.logout();
+
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('user_name')).toBeNull();
+    expect(localStorage.getItem(dismissedKey)).toBe(dismissed);
+    expect(open).toHaveBeenCalled();
+    localStorage.removeItem(dismissedKey);
+  });
 
   [
     {reply: {token: 't', terms_agreed: true}, events: [LoginStatusChange.login]},

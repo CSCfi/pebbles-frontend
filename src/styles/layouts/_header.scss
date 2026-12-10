@@ -46,7 +46,7 @@
     @media (max-width: #{base.$tablet-width}) {
       flex: 0 0 var(--header-height-s) !important;
       justify-content: end;
-      padding: 0 10px;
+      padding: 0;
     }
 
     // ----- MOBILE

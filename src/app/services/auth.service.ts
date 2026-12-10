@@ -4,11 +4,15 @@ import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { buildConfiguration } from '../../environments/environment';
 import { EventService, LoginStatusChange } from './event.service';
+import { ServiceAnnouncementService } from './service-announcement.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
+  // ---- Keep dismissed announcements hidden after re-login
+  private static readonly PRESERVED_STORAGE_KEYS = [ServiceAnnouncementService.DISMISSED_STORAGE_KEY];
+
   private http = inject(HttpClient);
   private eventService = inject(EventService);
 
@@ -41,7 +45,11 @@ export class AuthService {
   }
 
   logout(): void {
+    const preserved = AuthService.PRESERVED_STORAGE_KEYS
+      .map(key => [key, localStorage.getItem(key)] as const)
+      .filter(([, value]) => value !== null);
     localStorage.clear();
+    preserved.forEach(([key, value]) => localStorage.setItem(key, value));
     this.eventService.loginStatus$.next(LoginStatusChange.logout);
     window.open('/oauth2/sign_out?rd=%2F', '_self');
   }

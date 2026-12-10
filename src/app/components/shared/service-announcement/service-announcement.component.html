@@ -1,9 +1,38 @@
-@for (item of getServiceAnnouncements(); track item) {
-  <div [ngClass]="getServiceAnnouncementType(item.level)"
+@for (item of getServiceAnnouncements(); track item.id) {
+  <div [ngClass]="getLevelClass(item.level)"
        class="service-announcement-item">
     <div class="service-announcement-text">
       <span [innerHTML]="item.subject" class="service-announcement-subject"></span>
       <span [innerHTML]="item.content" class="service-announcement-content"></span>
     </div>
+    @if (isDismissible && item.is_dismissible) {
+      <button (click)="dismiss(item)"
+              aria-label="Dismiss this announcement"
+              class="service-announcement-dismiss"
+              title="Dismiss"
+              type="button"></button>
+    }
+  </div>
+}
+
+@let dismissedItems = getDismissedServiceAnnouncements();
+@if (dismissedItems.length) {
+  <div [style.--count]="dismissedItems.length"
+       class="service-announcement-fabs">
+    @for (item of dismissedItems; track item.id; let i = $index) {
+      <button (click)="restore(item)"
+              [ngClass]="getLevelClass(item.level)"
+              [style.--index]="i"
+              [attr.aria-describedby]="'service-announcement-fab-subject-' + item.id"
+              aria-label="Show dismissed announcement"
+              class="service-announcement-fab"
+              type="button">
+        <span class="service-announcement-fab-tooltip">
+          <span [id]="'service-announcement-fab-subject-' + item.id"
+                [innerHTML]="item.subject"
+                class="service-announcement-fab-subject"></span>
+        </span>
+      </button>
+    }
   </div>
 }

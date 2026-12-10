@@ -42,6 +42,10 @@
   height: 100vh;
   min-height: 0;
   overflow: hidden;
+
+  app-service-announcement {
+    flex-shrink: 0;
+  }
 }
 
 
@@ -62,8 +66,19 @@
     }
   }
 
+  // ---- Show the announcement fabs in front of the mobile nav bar
+  .mat-sidenav-container,
+  .mat-sidenav-container .mat-sidenav-content {
+    z-index: auto;
+  }
+
   .main-page-wrapper {
     height: 100dvh;
     padding-top: var(--mobile-nav-header-height);
+
+    // ---- Keep page z-indexes (e.g. session button 2000) below the nav and dialogs
+    > router-outlet + ::ng-deep * {
+      isolation: isolate;
+    }
   }
 }

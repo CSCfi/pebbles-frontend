@@ -17,7 +17,7 @@
     z-index: 1000;
     width: 100%;
     min-height: base.$welcome-header-height;
-    padding: 0 20px;
+    padding: 0 40px;
     margin-top: 50px;
     margin-bottom: 30px;
   }
@@ -27,7 +27,7 @@
     width: 100%;
     min-height: 100dvh;
     flex: 1 0 auto;
-    padding: 0 20px;
+    padding: 0 40px;
     margin-bottom: 50px;
   }
 
@@ -143,5 +143,10 @@
   .page-wrapper .app-header {
     margin-top: 30px;
     margin-bottom: 20px;
+    padding: 0 20px;
+  }
+
+  .main-content {
+    padding: 0 20px !important;
   }
 }

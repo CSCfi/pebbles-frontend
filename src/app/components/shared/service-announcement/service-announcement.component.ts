@@ -1,7 +1,6 @@
 import { Component, inject, Input } from '@angular/core';
 import { Data } from '@angular/router';
 import { ServiceAnnouncement } from '../../../models/service-announcement';
-import { EventService } from '../../../services/event.service';
 import { ServiceAnnouncementService } from '../../../services/service-announcement.service';
 
 @Component({
@@ -11,41 +10,43 @@ import { ServiceAnnouncementService } from '../../../services/service-announceme
   standalone: false
 })
 export class ServiceAnnouncementComponent {
-  private eventService = inject(EventService);
   private serviceAnnouncementService = inject(ServiceAnnouncementService);
-
-
   @Input() context: Data;
-
-  public serviceAnnouncements: ServiceAnnouncement[];
+  // ---- Off on the welcome page, regardless of is_dismissible
+  @Input() isDismissible = true;
 
   getServiceAnnouncements(): ServiceAnnouncement[] {
-    this.serviceAnnouncements = this.serviceAnnouncementService.getServiceAnnouncements();
-
-    return this.serviceAnnouncements.filter(item => {
-      const targets = item.targets.split(',').map(item => item.trim());
-      return targets.includes(this.context.identifier);
-    });
+    const items = this.getTargetedServiceAnnouncements(this.context?.identifier);
+    return this.isDismissible
+      ? items.filter(item => !this.serviceAnnouncementService.isDismissed(item))
+      : items;
   }
 
-  getServiceAnnouncementType(level: number): string {
-    let itemStyle;
-
-    switch (level) {
-      case 4:
-        itemStyle = 'critical';
-        break;
-      case 3:
-        itemStyle = 'important';
-        break;
-      case 2:
-        itemStyle = 'general';
-        break;
-      case 1:
-      default:
-        itemStyle = 'default';
-        break;
+  getDismissedServiceAnnouncements(): ServiceAnnouncement[] {
+    if (!this.isDismissible) {
+      return [];
     }
-    return itemStyle;
+    return this.getTargetedServiceAnnouncements(this.context?.identifier)
+      .filter(item => this.serviceAnnouncementService.isDismissed(item));
+  }
+
+  getLevelClass(level: number): string {
+    // ---- Fall back to 1 for older or unexpected data
+    return [1, 2, 3, 4].includes(level) ? `level-${level}` : 'level-1';
+  }
+
+  dismiss(item: ServiceAnnouncement): void {
+    this.serviceAnnouncementService.dismiss(item);
+  }
+
+  restore(item: ServiceAnnouncement): void {
+    this.serviceAnnouncementService.restore(item);
+  }
+
+  private getTargetedServiceAnnouncements(identifier: string): ServiceAnnouncement[] {
+    return this.serviceAnnouncementService.getServiceAnnouncements().filter(item => {
+      const targets = item.targets.split(',').map(target => target.trim());
+      return targets.includes(identifier);
+    });
   }
 }

@@ -10,34 +10,13 @@
         $row-to-col-breakpoint: base.$tablet-width
 );
 @include layouts.header($header-height: 65px);
-@include layouts.content($type: stretch, $is-scrolling: true, $gap: 20px, $padding-top: 10px);
+@include layouts.content($fill: true, $host-overflow: hidden);
 @include layouts.status-block;
-
-// ---- Top announcement banner: tablet/mobile only
-.tablet-announcement {
-  flex-shrink: 0;
-  @include base.hide-on($wide: true);
-}
-
-@media (max-width: #{base.$tablet-width}) {
-  // `height: 100%` needs the definite-height ancestor `.main-page-wrapper` (100vh);
-  // with `.page-container { min-height: 0 }` the page shrinks under the announcement so inner scrollers engage.
-  :host {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  .page-container {
-    min-height: 0;
-  }
-}
 
 .left-colum-container {
   @include utils.flex-col-block($y-alignment: stretch);
   flex-basis: 300px;
-  height: 100vh;
+  min-height: 0;
   overflow: hidden;
   border-right: 1px solid var(--neut-clr-3);
   background: var(--neut-clr-2);
@@ -77,12 +56,6 @@
   overflow: hidden;
   background: var(--neut-clr-2);
 
-  app-service-announcement {
-    flex-shrink: 0;
-    // ---- In-tab announcement: wide only
-    @include base.hide-on($tablet: true, $mobile: true);
-  }
-
   ::ng-deep.tab-group-wrapper {
     flex: 1 1 0;
     min-height: 0;
@@ -91,7 +64,7 @@
 
   .course-request-wrapper {
     position: absolute;
-    right: 20px;
+    right: 50px;
     top: 18px;
 
     button.course-request {
@@ -525,7 +498,7 @@
   ::ng-deep.mat-mdc-tab-header {
     flex-basis: 45px;
     padding-left: 20px;
-    padding-right: 230px; // ---- To spare the room for Course request button
+    padding-right: 260px; // ---- To spare the room for Course request button
 
     .mat-mdc-tab {
       flex: 1 1 auto;

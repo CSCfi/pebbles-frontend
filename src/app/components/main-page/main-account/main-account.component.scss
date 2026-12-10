@@ -5,18 +5,7 @@
 
 @include layouts.page;
 @include layouts.header($border-bottom: true);
-@include layouts.content($is-scrolling: true);
-
-:host {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
-}
-
-.page-container {
-  min-height: 0;
-}
+@include layouts.content($is-scrolling: true, $fill: true);
 
 .request-account-deletion {
   @include base.centering(x);

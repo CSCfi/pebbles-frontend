@@ -6,39 +6,15 @@
 
 @include layouts.page;
 @include layouts.header($border-bottom: true);
-@include layouts.content($is-scrolling: true);
+@include layouts.content($is-scrolling: true, $fill: true);
 @include layouts.status-block;
 
-// Single-scrollbar layout (see main-my-workspaces for full rationale):
-// :host becomes a flex container so the routed component element can
-// shrink, then page-container caps at viewport, content-container is
-// content-sized but shrinkable with overflow-y: auto.
-:host {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
-}
-
-.page-container {
-  min-height: 0;
-}
-
-.content-header-wrapper,
-app-service-announcement {
+.content-header-wrapper {
   flex-shrink: 0;
 }
 
-.content-container {
-  flex: 0 1 auto !important;
-  height: auto !important;
-  max-height: none !important;
-  min-height: 0;
-  overflow-y: auto;
-}
-
 .content-container .items {
-  padding-bottom: 20px;
+  padding-bottom: 50px;
 }
 
 .header-action-btn {

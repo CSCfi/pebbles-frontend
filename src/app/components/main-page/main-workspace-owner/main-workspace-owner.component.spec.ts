@@ -6,7 +6,6 @@ import { MaterialModule } from 'src/app/material.module';
 import { MainContentHeaderComponent } from '../main-content-header/main-content-header.component';
 import { MainWorkspaceOwnerComponent } from './main-workspace-owner.component';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ServiceAnnouncementComponent } from "../../shared/service-announcement/service-announcement.component";
 import { ENVIRONMENT_SPECIFIC_INTERCEPTORS } from "../../../../environments/environment";
 
 describe('MainWorkspaceOwnerComponent', () => {
@@ -17,8 +16,7 @@ describe('MainWorkspaceOwnerComponent', () => {
     TestBed.configureTestingModule({
       declarations: [
         MainWorkspaceOwnerComponent,
-        MainContentHeaderComponent,
-        ServiceAnnouncementComponent,
+        MainContentHeaderComponent
       ],
       imports: [
         RouterModule.forRoot([]),

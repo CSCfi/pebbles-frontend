@@ -2,7 +2,7 @@
 @use 'base-styles' as base;
 @use 'utilities' as utils;
 
-@mixin table($table-outer-border: none, $vertical-border: false, $header-height: 45px, $tr-border: none ) {
+@mixin table($table-outer-border: none, $vertical-border: false, $header-height: 45px, $tr-border: none, $header-bg: null) {
   overflow: auto;
 
   table {
@@ -28,6 +28,8 @@
         color: var(--gray-clr-8);
         text-transform: uppercase;
         border-bottom: none;
+        // ---- Need for Sticky header
+        background: $header-bg;
         @if $vertical-border {
           border-right: 1px solid var(--neut-clr-2);
           &:last-child {

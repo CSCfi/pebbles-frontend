@@ -7,5 +7,7 @@ export interface ServiceAnnouncement {
   targets: string;
   is_enabled: boolean;
   is_public: boolean;
+  is_dismissible: boolean;
   created_at: string;
+  updated_at: string;
 }

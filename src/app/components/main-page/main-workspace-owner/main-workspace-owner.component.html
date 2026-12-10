@@ -1,6 +1,4 @@
 @if (workspaces !== null) {
-  <!-- Tablet/mobile: announcement as a top banner above the header (hidden on wide, where the in-tab one shows) -->
-  <app-service-announcement [context]="context" class="tablet-announcement"></app-service-announcement>
   <div class="page-container">
     <!-- Left Column : Workspace list -->
     <!--  Content header  -->
@@ -166,8 +164,6 @@
     <!-- Right Column : Workspace Detail -->
     @if (workspaces) {
       <div class="tab-container">
-        <!--  Service Announcement 'workspace-owner' — above the tab content  -->
-        <app-service-announcement [context]="context"></app-service-announcement>
         @if (selectedWorkspace && !isWorkspaceDeleted) {
           <div class="tab-group-wrapper">
             <div class="course-request-wrapper">

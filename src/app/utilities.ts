@@ -1,4 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRouteSnapshot, Data } from '@angular/router';
 
 export class Utilities {
   public static lifetimeToString(lifetime: number): string {
@@ -67,6 +68,22 @@ export class Utilities {
 
   public static compare(a: number | string, b: number | string, isAsc: boolean) {
     return (a < b ? -1 : 1) * (isAsc ? 1 : -1);
+  }
+
+  public static parseJsonToSet(raw: string | null): Set<string> {
+    try {
+      const parsed = raw ? JSON.parse(raw) : null;
+      return Array.isArray(parsed) ? new Set<string>(parsed) : new Set<string>();
+    } catch {
+      return new Set<string>();
+    }
+  }
+
+  public static getDeepestRouteData(route: ActivatedRouteSnapshot): Data {
+    while (route.firstChild) {
+      route = route.firstChild;
+    }
+    return route.data;
   }
 
   public static isExpiredTimestamp(ts: number | null | undefined): boolean {

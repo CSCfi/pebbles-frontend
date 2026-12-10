@@ -1,9 +1,11 @@
-import { Component, ElementRef, HostListener, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, ElementRef, HostListener, inject, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth.service';
 import { Message } from '../../../models/message';
 import { MessageService } from '../../../services/message.service';
 import { PublicConfigService } from '../../../services/public-config.service';
+import { Utilities } from '../../../utilities';
 
 @Component({
   selector: 'app-main-mobile-nav',
@@ -21,13 +23,14 @@ export class MainMobileNavComponent implements OnInit {
 
   private elementRef = inject(ElementRef);
   private activatedRoute = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
 
   get userName(): string {
     return this.authService.getUserName();
   }
 
   ngOnInit() {
-    this.router.events.subscribe((event) => {
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.isMobileNavInvisible = true;
         this.updatePageTitle();
@@ -36,11 +39,7 @@ export class MainMobileNavComponent implements OnInit {
   }
 
   private updatePageTitle(): void {
-    let route = this.activatedRoute.snapshot;
-    while (route.firstChild) {
-      route = route.firstChild;
-    }
-    this.pageTitle = route.data['title'] ?? '';
+    this.pageTitle = Utilities.getDeepestRouteData(this.activatedRoute.snapshot)['title'] ?? '';
   }
 
   toggleNav(): void {

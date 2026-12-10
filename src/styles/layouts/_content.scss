@@ -4,13 +4,27 @@
 @use 'ui-components' as uis;
 @use 'info-block' as info;
 
-@mixin content($type: center, $gap: 40px, $is-widen: false, $padding-top: 25px, $side-padding: base.$page-side-padding, $is-scrolling: false, $max-width: false) {
+@mixin content(
+  $type: center, $gap: 40px, $is-widen: false, $padding-top: 25px, $side-padding: base.$page-side-padding,
+  $is-scrolling: false, $max-width: false, $fill: false, $host-flex: 1 1 0, $host-overflow: null) {
+  @if $fill {
+    :host {
+      display: flex;
+      flex-direction: column;
+      flex: $host-flex;
+      min-height: 0;
+      overflow: $host-overflow;
+    }
+
+    // ---- Overrides layouts.page's 100vh so the page can shrink under the announcement
+    .page-container {
+      min-height: 0;
+    }
+  }
+
   .content-container {
     @include utils.flex-col-block($gap: $gap);
 
-    height: calc(100dvh - var(--header-height));
-    max-height: calc(100dvh - var(--header-height));
-    flex: 1 0 auto;
     width: 100%;
     align-items: $type;
     justify-content: start;
@@ -19,12 +33,29 @@
       max-width: $max-width;
     }
 
-    @if $is-scrolling {
-      height: 100%;
-      overflow-y: auto;
-    } @else {
+    @if $fill {
       min-height: 0;
-      overflow: visible;
+
+      // ---- When $is-scrolling: false -> inner element's scrollers may take over
+      @if $is-scrolling {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      } @else {
+        flex: 1 1 auto;
+        overflow: visible;
+      }
+    } @else {
+      height: calc(100dvh - var(--header-height));
+      max-height: calc(100dvh - var(--header-height));
+      flex: 1 0 auto;
+
+      @if $is-scrolling {
+        height: 100%;
+        overflow-y: auto;
+      } @else {
+        min-height: 0;
+        overflow: visible;
+      }
     }
 
     padding: $padding-top if($is-widen, 0, $side-padding) 0;
@@ -67,7 +98,7 @@
       // ----overwriting $is-widen 0 padding
       padding-left: 15px;
       padding-right: 15px;
-      @if $is-scrolling {
+      @if $is-scrolling and not $fill {
         // Let flex-grow size the scroll area to whatever's left in the
         // page-container after the content-header.
         flex: 1 1 auto !important;

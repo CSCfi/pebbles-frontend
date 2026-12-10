@@ -1,5 +1,4 @@
 <div class="page-container">
-  <app-service-announcement [context]="context"></app-service-announcement>
   <div class="content-header-wrapper">
     <div class="content-header-container">
       <app-main-content-header (emitApplyFilter)="applyFilter($event)"
@@ -11,9 +10,9 @@
       <div class="header-functions">
         <button (click)="openJoinWorkspaceDialog()"
                 aria-label="Join Workspace"
-                class="join-workspace-button"
+                class="join-workspace-button t-omit"
                 mat-flat-button>
-          Join workspace
+          <span>Join workspace</span>
         </button>
         @if (filteredWorkspaces?.length > 0) {
           <button (click)="toggleWorkspaceList()"
