@@ -114,6 +114,10 @@ export class PublicConfigService {
     return this.publicConfig?.get('SERVICE_DOCUMENTATION_URL');
   }
 
+  getServiceDescriptionUrl(): string {
+    return this.publicConfig?.get('SERVICE_DESCRIPTION_URL');
+  }
+
   getPublicApplicationAccessNote(): string {
     const res = this.getPublicStructuredConfig()?.frontend?.publicApplicationAccessNote;
     return res ? res : 'Public applications are not available for the current user.';

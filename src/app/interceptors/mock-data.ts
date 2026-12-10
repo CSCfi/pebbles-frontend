@@ -2030,6 +2030,10 @@ export let db = {
       value: 'http://link-to-service-documentation'
     },
     {
+      key: 'SERVICE_DESCRIPTION_URL',
+      value: 'http://link-to-service-description'
+    },
+    {
       key: 'AGREEMENT_TITLE',
       value: 'Pebbles Mock'
     },
