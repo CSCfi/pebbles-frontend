@@ -24,7 +24,7 @@ export class MainPageComponent implements OnInit {
   private router = inject(Router);
   private minWorkAreaWidth = 1250;
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener('window:resize')
   onResize(): void {
     this.setSideNav();
   }
